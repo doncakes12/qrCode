@@ -1,30 +1,32 @@
 //Author: Donovan C.
 //Created: 4/29/26
+#include <stdlib.h>
+#include "bitmapCreator.h"
 
 const int BYTES_PER_PIXEL = 3; //specify 3 for rgb for simplicity
 const int FILE_HEADER_SIZE = 14;
 const int INFO_HEADER_SIZE = 40; //bitmaps have a total header size of 54 bytes
 
-void genBmImage(unsigned char* image, int height, int width, char* imageFName) {
-	int widthInBytes = width * BYTES_PER_PIXEL;
-	unsigend char padding[3] = {0, 0, 0};
-	int paddingSize = (4 - (widthInBytes) % 4) % 4;	
-	int stride = (widthInBytes + paddingSize);
+struct BitMap {
+	int height;
+	int width;
+	unsigned int *pixelArr;
+};
 
-	FILE* imageFile = fopen(imageFName, "wb"); //wb for write treated as binary
-	
-	unsigned char* fileHeader = genBmFileHeader(height, stride);
-	fwrite(fileHeader, 1, FILE_HEADER_SIZE, imageFile); //write object, num obj to write, size of obj, stream
-	unsigned char* infoHeader = genBmInfoHeader(height, width);
-	fwrite(infoHeader, 1, INFO_HEADER_SIZE, imageFile);
-
-	for (int i = 0; i < height; i++) {
-		fwrite(image + (i*widthInBytes), BYTES_PER_PIXEL, width, imageFile);
-		fwrite(padding, 1, paddingSize, imageFile); //used to round out and shift to next correct pos
-	}
-
-	fclose(imageFile);
+BitMap* genBitMap(int height, int width) {
+	BitMap *bm = malloc(sizeof(BitMap));
+	bm->height = height;
+	bm->width = width;
+	bm->pixelArr = malloc(height * width * sizeof(unsigned int));
+	return bm;
 }
+
+void delBitMap(BitMap *bm) {
+	free(bm->pixelArr);
+	free(bm);
+	return;
+}
+
 /* 
 Info header is a bit longer
  InfoHeader Size, [0-3]
@@ -39,7 +41,7 @@ Info header is a bit longer
  num colors in color table/index [32-35]
  num of important colors (outdated/ generally not vital) [36-39]
 */
-unsigned char* genBmInfoHeader(int height, int width) {
+unsigned char* genBmInfoHeader(BitMap *bm) {
 	static unsigned char infoHeader[] = {
 		0,0,0,0,
 		0,0,0,0,
@@ -54,23 +56,31 @@ unsigned char* genBmInfoHeader(int height, int width) {
 		0,0,0,0
 	};	
 	infoHeader[ 0] = (unsigned char)(INFO_HEADER_SIZE);
-	infoHeader[ 4] = (unsigned char)(width);
-	infoHeader[ 5] = (unsigned char)(width >> 8);
-	infoHeader[ 6] = (unsigned char)(width >> 16);
-	infoHeader[ 7] = (unsigned char)(width >> 24);
-	infoHeader[ 8] = (unsigned char)(height);
-	infoHeader[ 9] = (unsigned char)(height >> 8);
-	infoHeader[10] = (unsigned char)(height >> 16);
-	infoHeader[11] = (unsigned char)(height >> 24);
+	infoHeader[ 4] = (unsigned char)(bm->width);
+	infoHeader[ 5] = (unsigned char)(bm->width >> 8);
+	infoHeader[ 6] = (unsigned char)(bm->width >> 16);
+	infoHeader[ 7] = (unsigned char)(bm->width >> 24);
+	infoHeader[ 8] = (unsigned char)(bm->height);
+	infoHeader[ 9] = (unsigned char)(bm->height >> 8);
+	infoHeader[10] = (unsigned char)(bm->height >> 16);
+	infoHeader[11] = (unsigned char)(bm->height >> 24);
 	infoHeader[12] = (unsigned char)(1);
 	infoHeader[14] = (unsigned char)(BYTES_PER_PIXEL * 8);
-
+	infoHeader[20] = (unsigned char)((bm->height * bm->width));
+	infoHeader[21] = (unsigned char)((bm->height * bm->width) >> 8);
+	infoHeader[22] = (unsigned char)((bm->height * bm->width) >> 16);
+	infoHeader[23] = (unsigned char)((bm->height * bm->width) >> 24);
 	return infoHeader;
 }
 
-//FileHeader is goes: signature, File Size, Reserved (x2) and finally Offset to pixelArray
-unsigned char* genBMFileHeader(int height, int stride) {
-	int fSize = FILE_HEADER_SIZE + INFO_HEADER_SIZE + (stride * height);
+/*FileHeader struct:
+signature:[0-1]
+File Size:[2-5]
+Reserved: [6-9]
+Offset to pixelArray[10-13]
+*/
+unsigned char* genBmFileHeader(BitMap *bm, int stride) {
+	int fSize = FILE_HEADER_SIZE + INFO_HEADER_SIZE + (stride * bm->height);
 	static unsigned char fileHeader[] = {
 		0, 0,
 		0, 0, 0, 0,
@@ -85,9 +95,25 @@ unsigned char* genBMFileHeader(int height, int stride) {
 	fileHeader[ 4] = (unsigned char)(fSize >> 16);
 	fileHeader[ 5] = (unsigned char)(fSize >> 24);
 	fileHeader[10] = (unsigned char)(FILE_HEADER_SIZE + INFO_HEADER_SIZE);
-	fileHeader[20] = (unsigned char)((height * width));
-	fileHeader[21] = (unsigned char)((height * width) >> 8);
-	fileHeader[22] = (unsigned char)((height * width) >> 16);
-	fileHeader[23] = (unsigned char)((height * width) >> 24);
 	return fileHeader;
+}
+
+//generates bitmapImageFile
+void genBmImageFile(BitMap *bm, char* imageFName) {
+	int widthInBytes = bm->width * BYTES_PER_PIXEL;
+	unsigned char padding[3] = {0, 0, 0};
+	int paddingSize = (4 - (widthInBytes) % 4) % 4;	
+	int stride = (widthInBytes + paddingSize);
+
+	FILE* imageFile = fopen(imageFName, "wb"); //wb for write treated as binary
+	
+	unsigned char* fileHeader = genBmFileHeader(bm, stride);
+	fwrite(fileHeader, 1, FILE_HEADER_SIZE, imageFile); //write object, num obj to write, size of obj, stream
+	unsigned char* infoHeader = genBmInfoHeader(bm);
+	fwrite(infoHeader, 1, INFO_HEADER_SIZE, imageFile);
+
+	//writes data from bitmap struct into here
+	//Need to implement after figuring out pixel data
+
+	fclose(imageFile);
 }

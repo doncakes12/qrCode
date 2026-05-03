@@ -4,13 +4,15 @@
 #define PATTERN_H
 
 typedef struct Coordinates Coordinates;
-Coordinates* createCoord(int, int);
-void delCoord(Coordinates *);
-void setCoord(Coordinates *, int, int);
-int getXCoord(Coordinates *);
-int getYCoord(Coordinates *);
-typedef struct Pattern Pattern;
-typedef struct OuterPattern OuterPattern; //Ratio is 1: 1: 3: 1: 1
+Coordinates* createCoord(int newX, int newY);
+void delCoord(Coordinates *c);
+void moveCoord(Coordinates *c, Coordinates *cNew); //Does not free original Coordinate
+Coordinates* copyCoord(Coordinates *);
+void setCoord(Coordinates *c, int newX, int newY);
+int getXCoord(Coordinates *c);
+int getYCoord(Coordinates *c);
+typedef struct FormatPattern FormatPattern;
+typedef struct OuterPattern OuterPattern; 
 typedef struct CentralAlignmentPattern CentralAlignmentPattern;
 
 #endif
