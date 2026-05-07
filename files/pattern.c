@@ -26,7 +26,7 @@ Coordinates* createCoord(int newX, int newY) {
 }
 void delCoord(Coordinates *c) { free(c); return; };
 void moveCoord(Coordinates *c, Coordinates *cNew) {
-	c->x = cNew->y;
+	c->x = cNew->x;
 	c->y = cNew->y;
 }
 Coordinates* copyCoord(Coordinates *c) {

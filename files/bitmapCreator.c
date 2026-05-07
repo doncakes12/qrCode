@@ -10,13 +10,17 @@ const int INFO_HEADER_SIZE = 40; //bitmaps have a total header size of 54 bytes
 struct BitMap {
 	int height;
 	int width;
+	char encodingType;
+	unsigned int mode;
 	unsigned int *pixelArr;
 };
 
-BitMap* genBitMap(int height, int width) {
+BitMap* genBitMap(int height, int width, char encodingType, unsigned int mode) {
 	BitMap *bm = malloc(sizeof(BitMap));
 	bm->height = height;
 	bm->width = width;
+	bm->encodingType = encodingType;
+	bm->mode = mode;
 	bm->pixelArr = malloc(height * width * sizeof(unsigned int));
 	return bm;
 }
@@ -27,6 +31,29 @@ void delBitMap(BitMap *bm) {
 	return;
 }
 
+
+int getBmWidth(BitMap *bm) { return bm->width; }
+
+int getBmHeight(BitMap *bm) { return bm->height; }
+
+int getStride(BitMap *bm) {
+	int widthInBytes = bm->width * BYTES_PER_PIXEL;
+	int paddingSize = (4 - (widthInBytes % 4)) % 4;
+	return (widthInBytes + paddingSize);
+}
+
+unsigned int* getBmPixelArr(BitMap *bm) {return bm->pixelArr; }
+
+void setPixel(BitMap *bm, unsigned int pixelData, int xPos, int yPos) {
+	if (xPos < 0 || yPos < 0) {
+		printf("Invalid position Data");
+		return;
+	} else if (xPos >= bm->width || yPos >= bm->height) {
+		printf("Invalid position Data");
+		return;
+	}
+	bm->pixelArr[xPos+yPos] = 0xffffff & pixelData; //Color data is stored in lower 3 bytes
+}
 /* 
 Info header is a bit longer
  InfoHeader Size, [0-3]
@@ -41,6 +68,15 @@ Info header is a bit longer
  num colors in color table/index [32-35]
  num of important colors (outdated/ generally not vital) [36-39]
 */
+void printPixels(BitMap *bm) {
+	for (int i = 0; i < bm->height; i++) {
+		for (int j = 0; j < bm->width; j++) {
+			printf("%x,",bm->pixelArr[i+j]);
+		}
+		printf("\n");
+	}
+}
+
 unsigned char* genBmInfoHeader(BitMap *bm) {
 	static unsigned char infoHeader[] = {
 		0,0,0,0,
@@ -100,10 +136,11 @@ unsigned char* genBmFileHeader(BitMap *bm, int stride) {
 
 //generates bitmapImageFile
 void genBmImageFile(BitMap *bm, char* imageFName) {
-	int widthInBytes = bm->width * BYTES_PER_PIXEL;
-	unsigned char padding[3] = {0, 0, 0};
-	int paddingSize = (4 - (widthInBytes) % 4) % 4;	
-	int stride = (widthInBytes + paddingSize);
+	int stride = getStride(bm);	
+	int paddingSize = stride - (bm->width * BYTES_PER_PIXEL);
+	unsigned int padding[] = {0};
+
+//	printf("s:%i, pSize:%i\n", stride, paddingSize);
 
 	FILE* imageFile = fopen(imageFName, "wb"); //wb for write treated as binary
 	
@@ -113,7 +150,13 @@ void genBmImageFile(BitMap *bm, char* imageFName) {
 	fwrite(infoHeader, 1, INFO_HEADER_SIZE, imageFile);
 
 	//writes data from bitmap struct into here
-	//Need to implement after figuring out pixel data
-
+	for (int i = 0; i < bm->height; i++) {
+		for (int j = 0; j < bm->width; j++) {
+			fwrite(bm->pixelArr + (i+j), BYTES_PER_PIXEL, 1, imageFile);
+		}
+		if (paddingSize) {
+			fwrite(padding, 1, paddingSize, imageFile);
+		}
+	}
 	fclose(imageFile);
 }
