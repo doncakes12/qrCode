@@ -20,12 +20,22 @@ void delOuterPattern(OuterPattern *op);
 void moveOuterPattern(OuterPattern *op, OuterPattern *newOp); //Same as before (does not free orig)
 OuterPattern* copyOuterPattern(OuterPattern *op); //Not deep copy bc pointers
 //Might be able to combine / flatten by just using one method with an extra param for which one to switch
-void setLBCoordinates(OuterPattern *op, Coordinates *newCoords);
-void setRTCoordinates(OuterPattern *op, Coordinates *newCoords);
-Coordinates* getLBCoordinates(OuterPattern *op);
-Coordinates* getRTCoordinates(OuterPattern *op);
+void setOuterLBCoordinates(OuterPattern *op, Coordinates *newCoords);
+void setOuterRTCoordinates(OuterPattern *op, Coordinates *newCoords);
+Coordinates* getOuterLBCoordinates(OuterPattern *op);
+Coordinates* getOuterRTCoordinates(OuterPattern *op);
 void setOuterPatternInvert(OuterPattern *op, bool newInvert);
 bool getOuterPatternInvert(OuterPattern *op);
-typedef struct CentralAlignmentPattern CentralAlignmentPattern;
 
+typedef struct CentralAlignmentPattern CentralAlignmentPattern;
+CentralAlignmentPattern* createCentralAlignmentPattern(bool newInvert, Coordinates *newlbCorner, Coordinates *newrtCorner);
+void delCentralAlignmentPattern(CentralAlignmentPattern *cap);
+void moveCentralAlignmentPattern(CentralAlignmentPattern *cap, CentralAlignmentPattern *newCap); //Same as before (Does not free orig)
+CentralAlignmentPattern* copyCentralAlignmentPattern(CentralAlignmentPattern *cap); //Not deep copy (pointers share data)
+void setCentralLBCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords);
+void setCentralRTCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords);
+Coordinates* getCentralLBCoordinates(CentralAlignmentPattern *cap);
+Coordinates* getCentralRTCoordinates(CentralAlignmentPattern *cap);
+void setCentralPatternInvert(CentralAlignmentPattern *cap, bool newInvert);
+bool getCentralPatternInvert(CentralAlignmentPattern *cap);
 #endif

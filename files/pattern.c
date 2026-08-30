@@ -47,15 +47,70 @@ OuterPattern* copyOuterPattern(OuterPattern *op) {//need to copy coordinates fir
 	return newOp;
 }
 
-void setLBCoordinates(OuterPattern *op, Coordinates *newCoords) { op->lbCorner = newCoords; }
-void setRTCoordinates(OuterPattern *op, Coordinates *newCoords) { op->rtCorner = newCoords; }
-Coordinates* getLBCoordinates(OuterPattern *op) { return op->lbCorner; }
-Coordinates* getRTCoordinates(OuterPattern *op) { return op->rtCorner; }
+void setOuterLBCoordinates(OuterPattern *op, Coordinates *newCoords) { 
+	delCoord(op->lbCorner);
+	op->lbCorner = newCoords; 
+}
+void setOuterRTCoordinates(OuterPattern *op, Coordinates *newCoords) { 
+	delCoord(op->rtCorner);
+	op->rtCorner = newCoords;
+}
+Coordinates* getOuterLBCoordinates(OuterPattern *op) { return op->lbCorner; }
+Coordinates* getOuterRTCoordinates(OuterPattern *op) { return op->rtCorner; }
 void setOuterPatternInvert(OuterPattern *op, bool newInvert) { op->invert = newInvert; }
 bool getOuterPatternInvert(OuterPattern *op) { return op->invert; }
 //located symmetrically about diagonal with placement as follows
 //versionNum{1, [2,6], [7-13], [14-20], [21-27], [28-34], [35-40]}: numOfPatterns{0, 1, 6, 13, 22, 33, 46} 
-struct CentralAlignmentPattern {};
+struct CentralAlignmentPattern {
+	bool invert;
+	Coordinates *lbCorner;
+	Coordinates *rtCorner;
+};
+
+CentralAlignmentPattern* createCentralAlignmentPattern(bool newInvert, Coordinates *newlbCorner, Coordinates *newrtCorner) {
+	CentralAlignmentPattern *cap = malloc(sizeof(CentralAlignmentPattern));
+	cap->invert = newInvert;
+	cap->lbCorner = newlbCorner;
+	cap->rtCorner = newrtCorner;
+	return cap;
+}
+
+void delCentralAlignmentPattern(CentralAlignmentPattern *cap) {
+	if (cap->lbCorner != NULL)
+		delCoord(cap->lbCorner);
+	if (cap->rtCorner != NULL)
+		delCoord(cap->rtCorner);
+	free(cap);
+	cap = NULL;
+	return;
+}
+
+void moveCentraAlignmentPattern(CentralAlignmentPattern *cap, CentralAlignmentPattern *newCap) {
+	newCap->invert = cap->invert;
+	newCap->lbCorner = cap->lbCorner;
+	newCap->rtCorner = cap->rtCorner;
+}
+
+CentralAlignmentPattern* copyCentralAlignmentPattern(CentralAlignmentPattern *cap) {
+	CentralAlignmentPattern *newCap = createCentralAlignmentPattern(cap->invert, cap->lbCorner, cap->rtCorner);
+	return newCap;
+}
+
+void setCentralLBCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords) { 
+	delCoord(cap->lbCorner);	
+	cap->lbCorner = newCoords;
+}
+
+void setCentralRTCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords) {
+	delCoord(cap->rtCorner);
+	cap->rtCorner = newCoords;
+}
+
+Coordinates* getCentralLBCoordinates(CentralAlignmentPattern *cap) { return cap->lbCorner; }
+Coordinates* getCentralRTCoordinates(CentralAlignmentPattern *cap) { return cap->rtCorner; }
+
+void setCentralPatternInvert(CentralAlignmentPattern *cap, bool newInvert) { cap->invert = newInvert; }
+bool getCentralPatternInvert(CentralAlignmentPattern *cap) { return cap->invert; }
 
 Coordinates* createCoord(int newX, int newY) {
 	Coordinates *c = malloc(sizeof(Coordinates));
