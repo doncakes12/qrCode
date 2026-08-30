@@ -26,7 +26,10 @@ BitMap* genBitMap(int height, int width, char encodingType, unsigned int mode) {
 }
 
 void delBitMap(BitMap *bm) {
-	free(bm->pixelArr);
+	if (bm->pixelArr != NULL) {
+		free(bm->pixelArr);
+		bm->pixelArr = NULL;
+	}
 	free(bm);
 	return;
 }
@@ -48,11 +51,11 @@ void setPixel(BitMap *bm, unsigned int pixelData, int xPos, int yPos) {
 	if (xPos < 0 || yPos < 0) {
 		printf("Invalid position Data");
 		return;
-	} else if (xPos >= bm->width || yPos >= bm->height) {
+	} else if (xPos >= bm->width || yPos >= bm->height) { //bm->width and bm->height are one larger than actual value
 		printf("Invalid position Data");
 		return;
 	}
-	bm->pixelArr[xPos+yPos] = 0xffffff & pixelData; //Color data is stored in lower 3 bytes
+	bm->pixelArr[(xPos *  bm->width) + yPos] = 0xffffff & pixelData; //Color data is stored in lower 3 bytes
 }
 /* 
 Info header is a bit longer
@@ -71,7 +74,7 @@ Info header is a bit longer
 void printPixels(BitMap *bm) {
 	for (int i = 0; i < bm->height; i++) {
 		for (int j = 0; j < bm->width; j++) {
-			printf("%x,",bm->pixelArr[i+j]);
+			printf("%x,",bm->pixelArr[i*bm->width+j]);
 		}
 		printf("\n");
 	}
@@ -152,7 +155,7 @@ void genBmImageFile(BitMap *bm, char* imageFName) {
 	//writes data from bitmap struct into here
 	for (int i = 0; i < bm->height; i++) {
 		for (int j = 0; j < bm->width; j++) {
-			fwrite(bm->pixelArr + (i+j), BYTES_PER_PIXEL, 1, imageFile);
+			fwrite(bm->pixelArr + (i*bm->width + j), BYTES_PER_PIXEL, 1, imageFile);
 		}
 		if (paddingSize) {
 			fwrite(padding, 1, paddingSize, imageFile);

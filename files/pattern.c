@@ -27,9 +27,12 @@ OuterPattern* createOuterPattern(bool newInvert, Coordinates *newlbCorner, Coord
 }
 
 void delOuterPattern(OuterPattern *op) { //Be weary of double frees
-//	free(op->lbCorner);
-//	free(op->rtCorner);
+	if (op->lbCorner != NULL)
+		delCoord(op->lbCorner);
+	if (op->rtCorner != NULL)
+		delCoord(op->rtCorner);
 	free(op); 
+	op = NULL;
 	return;
 }
 
@@ -60,7 +63,13 @@ Coordinates* createCoord(int newX, int newY) {
 	c->y = newY;
 	return c;
 }
-void delCoord(Coordinates *c) { free(c); return; };
+void delCoord(Coordinates *c) {
+	if (c != NULL) {
+		free(c);
+		c=NULL;
+	}
+	return;
+};
 void moveCoord(Coordinates *c, Coordinates *cNew) {
 	c->x = cNew->x;
 	c->y = cNew->y;

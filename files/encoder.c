@@ -11,14 +11,13 @@ void insertOuterPattern(OuterPattern *op, BitMap *bm) { //NOT CURRENTLY PAINTING
 		return;
 	} else {//this is logic that uses ratio of 1:1:3:1:1
 		//just gonna paint all black and then paint the white section
-		for (int i = getXCoord(getLBCoordinates(op)); i < getXCoord(getRTCoordinates(op)); i++) {
-			for (int j = getYCoord(getLBCoordinates(op)); j < getYCoord(getRTCoordinates(op)); j++) {
+		for (int i = getXCoord(getLBCoordinates(op)); i <= getXCoord(getRTCoordinates(op)); i++) {
+			for (int j = getYCoord(getLBCoordinates(op)); j <= getYCoord(getRTCoordinates(op)); j++) {
 				if (getOuterPatternInvert(op)) {
-					setPixel(bm, 0xff0000, i, j);
+					setPixel(bm, 0x000000, i, j);
 				} else {
 					setPixel(bm, 0xffffff, i, j);
 				}
-				printf("Painted (%i, %i)\n", i, j);
 			}
 		}
 	}
