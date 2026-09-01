@@ -13,6 +13,16 @@ int getXCoord(Coordinates *c);
 int getYCoord(Coordinates *c);
 
 typedef struct FormatPattern FormatPattern;
+FormatPattern* createFormatPattern(char errC, char maskP, int par);
+void delFormatPattern(FormatPattern *fp);
+
+typedef struct TimingPattern TimingPattern;
+TimingPattern* createTimingPattern(bool newInvert);
+void delTimingPattern(TimingPattern *tp);
+void moveTimingPattern(TimingPattern *tp, TimingPattern *newTp);
+TimingPattern* copyTimingPattern(TimingPattern *tp);
+void setTimingPatternIvert(TimingPattern *tp, bool newInvert);
+bool getTimingPatternIvert(TimingPattern *tp);
 
 typedef struct OuterPattern OuterPattern;
 OuterPattern* createOuterPattern(bool newInvert, Coordinates *newlbCorner, Coordinates *newrtCorner);
@@ -28,14 +38,12 @@ void setOuterPatternInvert(OuterPattern *op, bool newInvert);
 bool getOuterPatternInvert(OuterPattern *op);
 
 typedef struct CentralAlignmentPattern CentralAlignmentPattern;
-CentralAlignmentPattern* createCentralAlignmentPattern(bool newInvert, Coordinates *newlbCorner, Coordinates *newrtCorner);
+CentralAlignmentPattern* createCentralAlignmentPattern(bool newInvert, Coordinates *newCenter);
 void delCentralAlignmentPattern(CentralAlignmentPattern *cap);
 void moveCentralAlignmentPattern(CentralAlignmentPattern *cap, CentralAlignmentPattern *newCap); //Same as before (Does not free orig)
 CentralAlignmentPattern* copyCentralAlignmentPattern(CentralAlignmentPattern *cap); //Not deep copy (pointers share data)
-void setCentralLBCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords);
-void setCentralRTCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords);
-Coordinates* getCentralLBCoordinates(CentralAlignmentPattern *cap);
-Coordinates* getCentralRTCoordinates(CentralAlignmentPattern *cap);
+void setCentralAlignmentCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords);
+Coordinates* getCentralAlignmentCoordinates(CentralAlignmentPattern *cap);
 void setCentralPatternInvert(CentralAlignmentPattern *cap, bool newInvert);
 bool getCentralPatternInvert(CentralAlignmentPattern *cap);
 #endif

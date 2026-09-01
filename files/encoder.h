@@ -6,6 +6,5 @@
 #include "./pattern.h"
 
 void insertOuterPattern(OuterPattern *op, BitMap *bm);
-
-
+void insertCentralPattern(CentralAlignmentPattern *cap, BitMap *bm);
 #endif

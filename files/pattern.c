@@ -9,7 +9,58 @@ struct Coordinates {
 };
 
 //Stores 15 bits, 2 bits for Error correction 3 bits for mask pattern
-struct FormatPattern {};
+struct FormatPattern {
+	char errorCorrection;
+	char maskPattern;
+	int parityBits;
+};
+
+FormatPattern* createFormatPattern(char errC, char maskP, int par) {
+	FormatPattern *fp = malloc(sizeof(FormatPattern));
+	fp->errorCorrection = errC;
+	fp->maskPattern = maskP;
+	fp->parityBits = par;
+}
+
+void delFormatPattern(FormatPattern *fp) {
+	if (fp) {
+		free(fp);
+	}
+	fp = NULL;
+}
+
+struct TimingPattern {
+	bool invert;
+};
+
+TimingPattern* createTimingPattern(bool newInvert) {
+	TimingPattern *tp = malloc(sizeof(TimingPattern));
+	tp->invert = newInvert;
+}
+
+void delTimingPattern(TimingPattern *tp) {
+	if (tp) {
+		free(tp);
+	}
+	tp = NULL;
+}
+
+void moveTimingPattern(TimingPattern *tp, TimingPattern *newTp) {
+	newTp->invert = tp->invert;
+}
+
+TimingPattern* copyTimingPattern(TimingPattern *tp) {
+	TimingPattern *newTp = createTimingPattern(tp->invert);
+	return newTp;
+}
+
+void setTimingPatternInvert(TimingPattern *tp, bool newInvert) {
+	tp->invert = newInvert; 
+}
+
+bool getTimingPatternInvert(TimingPattern *tp) {
+	return tp->invert;
+}
 
 //Ratio is 1:1:3:1:1
 //Difference of 1 should be found except at corners with difference of 2 (for space)
@@ -63,23 +114,19 @@ bool getOuterPatternInvert(OuterPattern *op) { return op->invert; }
 //versionNum{1, [2,6], [7-13], [14-20], [21-27], [28-34], [35-40]}: numOfPatterns{0, 1, 6, 13, 22, 33, 46} 
 struct CentralAlignmentPattern {
 	bool invert;
-	Coordinates *lbCorner;
-	Coordinates *rtCorner;
+	Coordinates *center;
 };
 
-CentralAlignmentPattern* createCentralAlignmentPattern(bool newInvert, Coordinates *newlbCorner, Coordinates *newrtCorner) {
+CentralAlignmentPattern* createCentralAlignmentPattern(bool newInvert, Coordinates *newCenter) {
 	CentralAlignmentPattern *cap = malloc(sizeof(CentralAlignmentPattern));
 	cap->invert = newInvert;
-	cap->lbCorner = newlbCorner;
-	cap->rtCorner = newrtCorner;
+	cap->center = newCenter;
 	return cap;
 }
 
 void delCentralAlignmentPattern(CentralAlignmentPattern *cap) {
-	if (cap->lbCorner != NULL)
-		delCoord(cap->lbCorner);
-	if (cap->rtCorner != NULL)
-		delCoord(cap->rtCorner);
+	if (cap->center != NULL)
+		delCoord(cap->center);
 	free(cap);
 	cap = NULL;
 	return;
@@ -87,27 +134,20 @@ void delCentralAlignmentPattern(CentralAlignmentPattern *cap) {
 
 void moveCentraAlignmentPattern(CentralAlignmentPattern *cap, CentralAlignmentPattern *newCap) {
 	newCap->invert = cap->invert;
-	newCap->lbCorner = cap->lbCorner;
-	newCap->rtCorner = cap->rtCorner;
+	newCap->center = cap->center;
 }
 
 CentralAlignmentPattern* copyCentralAlignmentPattern(CentralAlignmentPattern *cap) {
-	CentralAlignmentPattern *newCap = createCentralAlignmentPattern(cap->invert, cap->lbCorner, cap->rtCorner);
+	CentralAlignmentPattern *newCap = createCentralAlignmentPattern(cap->invert, cap->center);
 	return newCap;
 }
 
-void setCentralLBCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords) { 
-	delCoord(cap->lbCorner);	
-	cap->lbCorner = newCoords;
+void setCentralAlignmentCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords) { 
+	delCoord(cap->center);	
+	cap->center = newCoords;
 }
 
-void setCentralRTCoordinates(CentralAlignmentPattern *cap, Coordinates *newCoords) {
-	delCoord(cap->rtCorner);
-	cap->rtCorner = newCoords;
-}
-
-Coordinates* getCentralLBCoordinates(CentralAlignmentPattern *cap) { return cap->lbCorner; }
-Coordinates* getCentralRTCoordinates(CentralAlignmentPattern *cap) { return cap->rtCorner; }
+Coordinates* getCentralAlignmentCoordinates(CentralAlignmentPattern *cap) { return cap->center; }
 
 void setCentralPatternInvert(CentralAlignmentPattern *cap, bool newInvert) { cap->invert = newInvert; }
 bool getCentralPatternInvert(CentralAlignmentPattern *cap) { return cap->invert; }
